@@ -1,0 +1,56 @@
+# 模式与模型配置示例：复制为 config/orca-modes.yaml 后填入你的本机可用运行时与模型 ID。
+# 主控只读读取执行，配置变更由 <OWNER> 决定。
+# 所有占位符（<agent-*> / <*-model>）请先按你本机运行时支持的模型列表核实可用性。
+
+models:
+  cheap:
+    agent: <agent-b>
+    model: <fast-model>
+    effort: low             # 主控/轻量抽取参考；如运行时支持思考强度，按实际档位填写
+  sota_a:
+    agent: <agent-a>
+    model: <frontier-model-a>
+    effort: high            # 架构师、C 档实施与止损升级
+  sota_a_impl:
+    agent: <agent-a>
+    model: <frontier-model-a>
+    effort: medium          # SOTA 模式下 A/B 档日常实施（兼顾速度与额度，与审核员仍严格异家）
+  sota_b:
+    agent: <agent-b>
+    model: <frontier-model-b>
+    effort: high            # 独立审核员与产品顾问；须与 sota_a / budget 均异家异模型
+  budget:
+    agent: <agent-c>
+    model: <budget-coding-model>
+    effort: high            # 省钱模式实施（可选高性价比编码模型）
+
+mode: sota                  # 默认模式：saving | sota；单个工单或环节可由 <OWNER> 覆盖
+
+profiles:
+  saving:
+    controller: cheap
+    planner: sota_a
+    implementer: budget
+    reviewer: sota_b
+    advisor: sota_b
+    merge_plan_and_impl: false
+  sota:
+    controller: cheap
+    planner: sota_a         # 非一体或止损复核时用到
+    implementer: sota_a_impl
+    reviewer: sota_b
+    advisor: sota_b
+    merge_plan_and_impl: true   # B、C 档由实施工程师同会话先出 spec 再实现
+
+force_sota_tiers: [C]       # C 档所有环节按 sota 档案，且 C 档实施升至 sota_a (high)
+c_tier_implementer_override: sota_a
+
+reviewer_must_differ_from: [planner, implementer]   # 硬约束：不满足时主控停下并告知 <OWNER>
+
+escalation:
+  implementer_max_fail: 2       # 同一问题连续自验失败次数上限（触发止损）
+  saving_upgrade_model: sota_a  # 省钱模式首次止损升级到此模型，再失败才升档交架构师
+  review_max_rounds: 2          # 同一阻断项返工轮数上限，超过交 <OWNER> 决定
+
+ledger:
+  fields: [mode, models_used, tier_initial, tier_final, model_switches, escalations, review_rounds, tokens_by_role, wall_clock, merged]

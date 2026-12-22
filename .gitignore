@@ -1,0 +1,9 @@
+.DS_Store
+MEMORY.md
+memory/
+reports/
+tasks.jsonl
+bot.json
+config/orca-modes.yaml
+.env*
+*.local.*
