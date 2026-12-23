@@ -1,0 +1,27 @@
+{
+  "path_words": {
+    "付费": ["billing", "payment", "payments", "subscription", "subscriptions", "pricing", "checkout", "invoice", "stripe", "paywall", "entitlement", "entitlements"],
+    "权限": ["auth", "oauth", "permission", "permissions", "rbac", "acl"],
+    "数据迁移": ["migration", "migrations"]
+  },
+  "path_globs": {
+    "高并发": [],
+    "发布配置": [".github/*", "Dockerfile", "*/Dockerfile", "docker-compose*", "*.tf", "k8s/*", "*/k8s/*", "deploy/*", "*/deploy/*", "vercel.json", "*/vercel.json", "wrangler.toml", "*/wrangler.toml"],
+    "依赖": ["package.json", "*/package.json", "pnpm-lock.yaml", "*/pnpm-lock.yaml", "package-lock.json", "*/package-lock.json", "yarn.lock", "*/yarn.lock", "requirements*.txt", "*/requirements*.txt", "pyproject.toml", "*/pyproject.toml", "go.mod", "*/go.mod", "Cargo.toml", "*/Cargo.toml"],
+    "agent 规则": [".claude/*", "*/.claude/*", ".codex/*", "*/.codex/*", "CLAUDE.md", "*/CLAUDE.md", "AGENTS.md", "*/AGENTS.md"]
+  },
+  "deleted_globs": {
+    "删除测试": ["*.test.*", "*.spec.*", "tests/*", "*/tests/*", "*/__tests__/*", "test_*.py", "*/test_*.py", "*_test.py", "*_test.go"]
+  },
+  "added_line_regex": {
+    "破坏性数据操作": ["\\bDROP\\s+(TABLE|COLUMN|DATABASE)\\b", "\\bTRUNCATE\\s+TABLE\\b", "\\bDELETE\\s+FROM\\b", "\\bALTER\\s+TABLE\\b"]
+  },
+  "changed_line_regex": {
+    "容量或限流": ["\\brate_?limit", "\\bmax_?connections\\b", "\\bpool_?size\\b"],
+    "权限检查": ["\\b(require|check|ensure|verify)_?(auth|permission|role|admin|access)", "\\bis_?admin\\b"]
+  },
+  "content_ignore_globs": ["*.md", "*.mdx", "*.test.*", "*.spec.*", "tests/*", "*/tests/*", "*/__tests__/*", "test_*.py", "*/test_*.py", "*_test.py", "*_test.go"],
+  "size_ignore_globs": ["pnpm-lock.yaml", "*/pnpm-lock.yaml", "package-lock.json", "*/package-lock.json", "yarn.lock", "*/yarn.lock", "*.snap"],
+  "max_files": 30,
+  "max_lines": 800
+}
