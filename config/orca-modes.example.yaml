@@ -24,16 +24,18 @@ models:
     model: <budget-coding-model>
     effort: high            # 省钱模式实施（可选高性价比编码模型）
 
+max_active_items: 3         # 同时执行的工单上限；等 <OWNER> 的不占名额
+
 mode: sota                  # 默认模式：saving | sota；单个工单或环节可由 <OWNER> 覆盖
 
-profiles:
+profiles:                   # planner 即架构师；controller 仅供建 bot 时参考，不在工单里切换
   saving:
     controller: cheap
     planner: sota_a
     implementer: budget
     reviewer: sota_b
     advisor: sota_b
-    merge_plan_and_impl: false
+    merge_plan_and_impl: false  # 一体模式开关，和合并 PR 无关
   sota:
     controller: cheap
     planner: sota_a         # 非一体或止损复核时用到
@@ -42,7 +44,7 @@ profiles:
     advisor: sota_b
     merge_plan_and_impl: true   # B、C 档由实施工程师同会话先出 spec 再实现
 
-force_sota_tiers: [C]       # C 档所有环节按 sota 档案，且 C 档实施升至 sota_a (high)
+force_sota_tiers: [C]       # C 档各环节的模型按 sota 档案（是否一体仍按工单模式），且 C 档实施升至 sota_a (high)
 c_tier_implementer_override: sota_a
 
 reviewer_must_differ_from: [planner, implementer]   # 硬约束：不满足时主控停下并告知 <OWNER>
@@ -50,7 +52,8 @@ reviewer_must_differ_from: [planner, implementer]   # 硬约束：不满足时�
 escalation:
   implementer_max_fail: 2       # 同一问题连续自验失败次数上限（触发止损）
   saving_upgrade_model: sota_a  # 省钱模式首次止损升级到此模型，再失败才升档交架构师
-  review_max_rounds: 2          # 同一阻断项返工轮数上限，超过交 <OWNER> 决定
+  diagnosis_model: sota_b       # 止损诊断用的模型；必须和实施模型不同，只出结论、不改 spec
+  review_max_rounds: 2          # 同一阻断项返工满这么多轮仍未关闭，就交 <OWNER> 决定
 
 ledger:
-  fields: [mode, models_used, tier_initial, tier_final, model_switches, escalations, review_rounds, tokens_by_role, wall_clock, merged]
+  fields: [mode, models_used, tier_initial, tier_final, model_switches, escalations, review_rounds, tokens_by_role, wall_clock, owner_questions, assumptions_rejected, merged]   # merged 指 PR 是否合并
