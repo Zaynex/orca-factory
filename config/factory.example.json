@@ -1,5 +1,5 @@
 {
-  "max_running_workers": 4,
+  "max_running_workers": 3,
   "models": {
     "implementer": { "agent": "<agent-a>", "model": "<frontier-model-a>", "effort": "high" },
     "reviewer":    { "agent": "<agent-b>", "model": "<frontier-model-b>", "effort": "high" }

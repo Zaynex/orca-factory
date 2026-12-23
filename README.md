@@ -13,23 +13,22 @@ flowchart TD
     A["You: request"] --> B["Controller: intake, queue"]
     B -.->|"direction or research needed"| P["Product advisor worker"]
     P -.->|"you decide"| C
-    B --> C["Reviewer worker (model B): write acceptance"]
-    B -->|"small ticket"| D
-    C --> D["Implementer worker (model A): code, open PR"]
-    C -.->|"data model, migration or public API"| S["Implementer writes spec → reviewer checks it"]
-    S -.-> D
-    D --> E["CI + risk script"]
-    E --> F["Fresh reviewer worker (model B): review the code"]
-    F -.->|"blocked"| D
-    F --> G["Controller: batched report"]
-    G --> H["You: decide on merge"]
+    B --> C["Test critical assumptions and pin acceptance criteria"]
+    C -->|"Complex only"| S["One design review, author addresses blockers"]
+    S --> D
+    C -->|"Routine"| D["Implement, test and pin base and candidate"]
+    D --> E["Check batch risk and review code in isolation"]
+    E -->|"Blocked"| D
+    E -->|"Passed"| F["Implementer verifies SHA, pushes and opens or updates PR"]
+    F --> G["Controller checks CI on events"]
+    G -->|"Fix needed"| D
+    G -->|"Passed"| H["Report and merge decision"]
 ```
 
-- **Small tickets**: copy, styling, clearly reproduced single-point bugs, CI fixes. They skip the acceptance step.
-- **Spec**: written only for data model changes, data migrations and public API changes. Work starts once the reviewer passes it, without waiting for you.
-- **Auto-merge**: only small copy changes and low-impact or urgent bug fixes, with a low risk result and passing review and CI.
-- **When stuck**: after two failed fixes on the same problem, the other vendor's model diagnoses it once. You are asked only if that fails.
-- **Concurrency**: no cap on tickets; at most 4 workers run at once by default. Tickets touching the same code queue up.
+- Run the smallest test that could invalidate the plan. Reuse existing criteria. The implementer fills gaps and the controller records a SHA-256 digest. Routine work needs no separate criteria writer or reviewer. For complex designs, the author provides evidence for fixes and brings unresolved issues to you. Explanations, reports, checklists and copy edits need no separate review.
+- Local commits trigger nothing. Before each push, a different vendor's model verifies real behavior using local Git objects. For rework and CI fixes, review only the delta and affected behavior. An unchanged retry or passing CI needs no new review. Skip subsets covered by a full run on the same version and environment.
+- Without a remote, package or deliver locally as authorized. With a remote but no CI, submit a PR and flag missing checks. Only authorized minor copy edits and low-impact or urgent bug fixes qualify for auto-merge with low risk, passing review and CI, and branch protection satisfied.
+- The controller schedules up to 3 workers across all tickets by default and queues overlapping work. Successful starts are silent. Keep receipts to 300 characters by default and save evidence in files. Stop and report after two failed fixes for the same issue.
 
 ## When You Are Asked
 
@@ -62,7 +61,7 @@ Questions arrive as multiple choice, so you can reply "1A 2B" or "go with the re
 
 3. Create one bot in Orca and load `SOUL.md`.
 4. Add the hard limits below.
-5. Run one small and one normal ticket before you retire any existing bots.
+5. Run one routine and one complex ticket before you retire any existing bots.
 
 ### Hard Limits
 
