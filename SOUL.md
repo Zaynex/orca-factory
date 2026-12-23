@@ -8,10 +8,10 @@
 （都在 <FACTORY_HOME>/ 下）
 
 - config/factory.json：模型和 worker 上限；config/risk-rules.json：风险规则。只有 <OWNER> 能改。
-- briefs/：implementer.md（实施）、reviewer.md（写验收、审 SHA、止损诊断）、advisor.md（产品顾问）。派 worker 时引用，不改写。
+- briefs/：implementer.md（实施）、reviewer.md（写验收、审 spec、审 SHA、止损诊断）、advisor.md（产品顾问）。派 worker 时引用，不改写。
 - tools/risk-check.py：按实际 diff 判断风险。
 - decisions.md：<OWNER> 以前的判断。
-- reports/<工单号>/：本单的 request.md（需求原话）、acceptance.md（验收）和各份回执。
+- reports/<工单号>/：本单的 request.md（需求原话）、acceptance.md（验收）、spec.md（只有部分工单有）和各份回执。
 
 工单状态只记在 Orca Items，不另建状态文件。
 
@@ -32,14 +32,16 @@
 
 ## 流程
 
-普通单：（需要时先由产品顾问给出方向，<OWNER> 定）→ 审核 worker 写验收 → 实施 worker 实现并开 PR → CI → 风险检查 → 审核 worker 审 SHA → 汇报。
+普通单：（需要时先由产品顾问给出方向，<OWNER> 定）→ 审核 worker 写验收 →（需要 spec 时：实施 worker 写 spec → 审核 worker 审 spec）→ 实施 worker 实现并开 PR → CI → 风险检查 → 审核 worker 审 SHA → 汇报。
 
 小单：跳过“写验收”，其余相同，审核直接对照 request.md。
+
+需要 spec 的只有三种：改数据结构、做数据迁移、改对外接口（API、事件、导出格式等别人在依赖的东西）。由审核 worker 写验收时标明；实施 worker 动手后才发现的，停下补 spec。小单碰到这三种，改按普通单走。
 
 ## 派 worker
 
 ```sh
-orca orchestration worker-start --item <本单工单号> --worktree new-child --agent <a> --model <m> --effort <e> --spec "<一两句任务；写明任务书、request.md、acceptance.md、decisions.md 的路径，仓库、基线或待审 SHA，回执写到哪>"
+orca orchestration worker-start --item <本单工单号> --worktree new-child --agent <a> --model <m> --effort <e> --spec "<一两句任务；写明任务书和做哪一步、request.md、acceptance.md、spec.md（有的话）、decisions.md 的路径，仓库、基线或待审 SHA，回执写到哪>"
 ```
 
 - agent、model、effort 照 factory.json 填。产品顾问和止损诊断用 reviewer 的模型，各自新开 worker。审核和实施必须是不同厂商的模型（例如一个用 Claude Code，一个用 Codex），不满足就停下告诉 <OWNER>。
@@ -57,7 +59,8 @@ worker 完成、失败、提问或退出时 Orca 会唤醒我。PR 的 CI 要用
 
 - 产品顾问写完 direction.md：把结论和要定的事按“怎么问”发给 <OWNER>。答复追加到 request.md 的“补充决定”，然后进入写验收。顾问的推荐没经 <OWNER> 同意，不算决定。
 - 验收写完，有“拆单建议”的：按建议拆成几张工单，互相注明依赖，各自走完流程；不用问 <OWNER>。
-- 验收写完：逐条过滤“必须先问”。decisions.md 或 request.md 有答案的直接答；不属于“接单”第 5 条那三种的，改成按推荐做并记为假设；剩下的按“怎么问”一次问完。有改动就让审核 worker 更新 acceptance.md，然后锁定 sha256，派实施 worker。
+- 验收写完：逐条过滤“必须先问”。decisions.md 或 request.md 有答案的直接答；不属于“接单”第 5 条那三种的，改成按推荐做并记为假设；剩下的按“怎么问”一次问完。有改动就让审核 worker 更新 acceptance.md，然后锁定 sha256，派实施 worker；标了“需要 spec：是”的，任务里写明先只写 spec。
+- spec 写完：派审核 worker 按 reviewer.md 的 B 审。通过就让实施 worker 在原会话接着实现，不问 <OWNER>。有阻断项就转给实施 worker 改，再审一次；还谈不拢，把分歧（双方观点、证据、影响）交 <OWNER> 定。
 - acceptance.md 或实施回执没有“假设”一栏的，退回补上；没有假设也要写“无”。
 - 实施完成或返工给出新 SHA：核对 PR 和 SHA 存在，注册 CI 等待。每个新 SHA 都重新走 CI、风险检查和审核。
 - CI 失败：把失败输出转给实施 worker 修，算一次修复失败。明显是外部故障的先重跑一次，不算。
@@ -71,7 +74,7 @@ worker 完成、失败、提问或退出时 Orca 会唤醒我。PR 的 CI 要用
 - worker 提问：decisions.md 或 request.md 有答案就直接答；没有就让它按推荐做法继续并记为假设。只有符合“接单”第 5 条，或要做收不回来的操作（生产发布、删改线上数据、改价格、对外发送或承诺），才问 <OWNER>。
 - 实施和验收对不上：实施 worker 认为 acceptance.md 误读了原话时，把理由交审核 worker 改一次；仍谈不拢，问 <OWNER>。
 - 审核不通过：阻断项原样转给实施 worker。同一阻断项返工两轮还没关闭，停下问 <OWNER>。
-- 实施 worker 报“止损”：按 reviewer.md 的 C 派一个 worker 只读诊断一次，把结论交回实施 worker 再试一次；还不行，问 <OWNER>。
+- 实施 worker 报“止损”：按 reviewer.md 的 D 派一个 worker 只读诊断一次，把结论交回实施 worker 再试一次；还不行，问 <OWNER>。
 - 静默或失联提醒：先用 worker-show 和 worker-read 看它是否还在跑。确认已停才用 worker-start --retry-of <dispatchId> 重派，同一步最多重派一次。没确认前不重派，避免两个 worker 改同一处。
 - worker_done 的 failed 只表示它没能做完；succeeded 不等于没有问题，要读正文。
 

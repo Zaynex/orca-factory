@@ -16,6 +16,8 @@ flowchart TD
     B --> C["Reviewer worker (model B): write acceptance"]
     B -->|"small ticket"| D
     C --> D["Implementer worker (model A): code, open PR"]
+    C -.->|"data model, migration or public API"| S["Implementer writes spec → reviewer checks it"]
+    S -.-> D
     D --> E["CI + risk script"]
     E --> F["Fresh reviewer worker (model B): review the code"]
     F -.->|"blocked"| D
@@ -24,6 +26,7 @@ flowchart TD
 ```
 
 - **Small tickets**: copy, styling, clearly reproduced single-point bugs, CI fixes. They skip the acceptance step.
+- **Spec**: written only for data model changes, data migrations and public API changes. Work starts once the reviewer passes it, without waiting for you.
 - **Auto-merge**: only small copy changes and low-impact or urgent bug fixes, with a low risk result and passing review and CI.
 - **When stuck**: after two failed fixes on the same problem, the other vendor's model diagnoses it once. You are asked only if that fails.
 - **Concurrency**: no cap on tickets; at most 4 workers run at once by default. Tickets touching the same code queue up.
@@ -74,7 +77,7 @@ Prompts are not guaranteed to be followed, so rules that must never break belong
 ```text
 .
 ├── SOUL.md                 # Controller prompt, the only one you load
-├── briefs/                 # Worker briefs: implementer, reviewer (incl. diagnosis), product advisor
+├── briefs/                 # Worker briefs: implementer, reviewer (incl. spec review and diagnosis), product advisor
 ├── config/                 # Models and worker cap, risk rules, worker permissions
 ├── tools/                  # Risk script and tests
 ├── templates/              # decisions template
