@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""按实际 diff 判断风险。输出 JSON。退出码：0=low，10=high，2=出错（按 high 处理）。只读，不改仓库。"""
+"""按实际 diff 判断风险。输出 JSON。退出码：0=low，10=high，2=出错（按 high 处理）。只读，不改仓库。
+
+它是合并前的最低门槛，不代替审核：low 只表示没命中已配置的规则。
+"""
 import argparse, fnmatch, hashlib, json, re, subprocess, sys
 
 
@@ -35,14 +38,15 @@ def changed(repo, rng):
 
 def main():
     a = argparse.ArgumentParser()
-    for f in ("repo", "base", "head", "config"):
+    for f in ("repo", "base", "head", "rules"):
         a.add_argument("--" + f, required=True)
     a.add_argument("--acceptance"); a.add_argument("--sha256")
     o = a.parse_args()
     if bool(o.acceptance) != bool(o.sha256):
         raise RuntimeError("--acceptance 和 --sha256 要一起给")
-    with open(o.config, encoding="utf-8") as fh:
-        r = json.load(fh)["risk"]
+    with open(o.rules, encoding="utf-8") as fh:
+        r = json.load(fh)
+    warnings = [f"没有配置路径，查不出：{k}" for k, v in r["path_globs"].items() if not v]
     head = git(o.repo, "rev-parse", "--verify", o.head + "^{commit}").strip()
     rng = f"{o.base}...{head}"
     files, reasons = changed(o.repo, rng), []
@@ -55,7 +59,12 @@ def main():
             reasons += [f"{k}：{p}" for k, v in r["path_words"].items() if w & set(v)]
             reasons += [f"{k}：{p}" for k, v in r["path_globs"].items() if match(p, v)]
 
-    rx = {k: [re.compile(x, re.I) for x in v] for k, v in r["added_line_regex"].items()}
+    for p in git(o.repo, "diff", "--name-only", "-z", "-M", "--diff-filter=D", rng).split("\0"):
+        if p:
+            reasons += [f"{k}：{p}" for k, v in r["deleted_globs"].items() if match(p, v)]
+
+    comp = lambda key: {k: [re.compile(x, re.I) for x in v] for k, v in r[key].items()}
+    added, touched = comp("added_line_regex"), comp("changed_line_regex")
     for paths, _ in files:
         p = paths[-1]
         if match(p, r["content_ignore_globs"]):
@@ -66,8 +75,9 @@ def main():
                 in_hunk = True
             elif line.startswith("diff --git"):
                 in_hunk = False
-            elif in_hunk and line.startswith("+"):
-                reasons += [f"{k}：{p}：{line[1:].strip()[:80]}" for k, v in rx.items() if any(x.search(line[1:]) for x in v)]
+            elif in_hunk and line[:1] in ("+", "-"):
+                rules = [*added.items(), *touched.items()] if line[0] == "+" else touched.items()
+                reasons += [f"{k}：{p}：{line[0]} {line[1:].strip()[:80]}" for k, v in rules if any(x.search(line[1:]) for x in v)]
 
     sized = [(p, n) for p, n in files if not match(p[-1], r["size_ignore_globs"])]
     lines = sum(n for _, n in sized)
@@ -81,7 +91,7 @@ def main():
                 reasons.append("验收文件和锁定时不一致")
 
     reasons = list(dict.fromkeys(reasons))
-    print(json.dumps({"level": "high" if reasons else "low", "head": head, "files": len(files), "lines": lines, "reasons": reasons}, ensure_ascii=False, indent=2))
+    print(json.dumps({"level": "high" if reasons else "low", "head": head, "files": len(files), "lines": lines, "reasons": reasons, "warnings": warnings}, ensure_ascii=False, indent=2))
     return 10 if reasons else 0
 
 

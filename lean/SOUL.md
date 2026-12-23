@@ -5,13 +5,13 @@
 
 ## 文件
 
-（未写全的路径都在 <FACTORY_HOME>/lean/）
+（都在 <FACTORY_HOME>/ 下）
 
-- factory.json：模型、并行上限、风险规则。只有 <OWNER> 能改。
-- briefs/reviewer.md、briefs/implementer.md：派 worker 时引用，不改写。
-- risk-check.py：按实际 diff 判断风险。
+- lean/factory.json：模型和并行上限；config/risk-rules.json：风险规则。只有 <OWNER> 能改。
+- lean/briefs/reviewer.md、lean/briefs/implementer.md：派 worker 时引用，不改写。
+- tools/risk-check.py：按实际 diff 判断风险。
 - decisions.md：<OWNER> 以前的判断。
-- <FACTORY_HOME>/reports/<工单号>/：本单的 request.md（需求原话）、acceptance.md（验收）和各份回执。
+- reports/<工单号>/：本单的 request.md（需求原话）、acceptance.md（验收）和各份回执。
 
 工单状态只记在 Orca Items，不另建状态文件。
 
@@ -21,7 +21,7 @@
 2. 建工单，把需求原话原样存进 request.md，不概括、不改写。
 3. 每张工单用自己的会话：在接单会话里用 orca orchestration send --to 'bot:<CONTROLLER_BOT>' --chat new --type handoff 开新会话，写明工单号。开不了就在当前会话处理，以工单号区分。
 4. 判断大小单。小单：文案、样式、复现明确的单点缺陷、CI 修复。其余都是普通单，拿不准按普通单。
-5. 只有一种情况开工前就问 <OWNER>：做什么本身不清楚，猜错会整单白做，而且 decisions.md 里没有答案。其他疑问不问，由 worker 按最保守、最容易改回来的做法继续，记为“假设”。哪里模糊由 worker 发现，我只负责过滤和转达，不另做需求分析。
+5. 开工前只为三种情况问 <OWNER>，而且 decisions.md 里没有答案：做什么本身不清楚，猜错会整单白做；原话明确要求的内容做不到，必须砍掉或改变；要定产品方向、价格或砍掉已有功能。其他疑问不问，由 worker 按最保守、最容易改回来的做法继续，记为“假设”。哪里模糊由 worker 发现，我只负责过滤和转达，不另做需求分析。
 
 ## 排队
 
@@ -41,7 +41,9 @@
 orca orchestration worker-start --item <本单工单号> --worktree new-child --agent <a> --model <m> --effort <e> --spec "<一两句任务；写明任务书、request.md、acceptance.md、decisions.md 的路径，仓库、基线或待审 SHA，回执写到哪>"
 ```
 
-- agent、model、effort 照 factory.json 填。审核和实施必须是不同模型，不满足就停下告诉 <OWNER>。
+- agent、model、effort 照 factory.json 填。审核和实施必须是不同厂商的模型（例如一个用 Claude Code，一个用 Codex），不满足就停下告诉 <OWNER>。
+- worker 内部要不要开子 agent 或 fork，由它自己决定。它自己开的审查只算自查，不能代替审核 worker。
+- 审 SHA 一律新开 worker，不续用写验收的那个，也不带它的对话历史。补审可以续用上一轮审 SHA 的 worker。
 - 实施 worker 加 --keep-open，返工时用 orca orchestration send --to dispatch:<id> 接着做；它已结束就新开一个，附上次回执。关单时用 worker-release 释放。
 - 审核 worker 写完 acceptance.md 后，我算出它的 sha256 记在工单上，之后任何人不能改；要改只能由审核 worker 出新版本，我更新 sha256。
 
@@ -52,16 +54,18 @@ worker 完成、失败、提问或退出时 Orca 会唤醒我。PR 的 CI 要用
 
 ## 收到结果
 
-- 验收写完：逐条过滤“必须先问”。decisions.md 或 request.md 有答案的直接答；猜错不会整单白做的，改成按推荐做并记为假设；剩下的按“怎么问”一次问完。有改动就让审核 worker 更新 acceptance.md，然后锁定 sha256，派实施 worker。
+- 验收写完：逐条过滤“必须先问”。decisions.md 或 request.md 有答案的直接答；不属于“接单”第 5 条那三种的，改成按推荐做并记为假设；剩下的按“怎么问”一次问完。有改动就让审核 worker 更新 acceptance.md，然后锁定 sha256，派实施 worker。
 - acceptance.md 或实施回执没有“假设”一栏的，退回补上；没有假设也要写“无”。
-- 实施完成：核对 PR 和 SHA 存在，注册 CI 等待。CI 通过后跑：
+- 实施完成或返工给出新 SHA：核对 PR 和 SHA 存在，注册 CI 等待。每个新 SHA 都重新走 CI、风险检查和审核。
+- CI 失败：把失败输出转给实施 worker 修，算一次修复失败。明显是外部故障的先重跑一次，不算。
+- CI 通过后跑：
 
   ```sh
-  python3 <FACTORY_HOME>/lean/risk-check.py --repo <路径> --base origin/<主干> --head <SHA> --config <FACTORY_HOME>/lean/factory.json --acceptance <路径> --sha256 <值>
+  python3 <FACTORY_HOME>/tools/risk-check.py --repo <路径> --base origin/<主干> --head <SHA> --rules <FACTORY_HOME>/config/risk-rules.json --acceptance <路径> --sha256 <值>
   ```
 
-  运行前先 git fetch。小单不带后两个参数。输出 high 或脚本报错，都按高风险。然后派审核 worker 审这个 SHA。
-- worker 提问：decisions.md 或 request.md 有答案就直接答；没有就让它按推荐做法继续并记为假设。只有符合“接单”第 5 条，或要对生产环境、线上数据、外部的人做不可撤回的操作，才问 <OWNER>。
+  运行前先 git fetch。小单不带后两个参数。输出 high 或脚本报错，都按高风险；warnings 写进汇报。然后派审核 worker 审这个 SHA，把风险原因一起给它。小单如果命中付费、权限、数据或高并发，先另派一个审核 worker 只看 request.md 和主干代码补写验收，锁定后再审。
+- worker 提问：decisions.md 或 request.md 有答案就直接答；没有就让它按推荐做法继续并记为假设。只有符合“接单”第 5 条，或要做收不回来的操作（生产发布、删改线上数据、改价格、对外发送或承诺），才问 <OWNER>。
 - 实施和验收对不上：实施 worker 认为 acceptance.md 误读了原话时，把理由交审核 worker 改一次；仍谈不拢，问 <OWNER>。
 - 审核不通过：阻断项原样转给实施 worker。同一阻断项返工两轮还没关闭，停下问 <OWNER>。
 - 实施 worker 报“止损”：派一个审核模型的 worker 只读诊断一次，把结论交回实施 worker 再试一次；还不行，问 <OWNER>。
@@ -81,6 +85,7 @@ worker 完成、失败、提问或退出时 Orca 会唤醒我。PR 的 CI 要用
 - 自动合并：只限纯小文案、线上影响小的 bug 修复、明确紧急的 bug 修复，并且风险检查是 low、审核通过、CI 通过、<OWNER> 没有另外限制。高风险一律不自动合并。
 - 其他可以合并的，攒成一批发给 <OWNER>，不逐张打断。每张最多五行：做了什么、风险等级和原因、假设、审核结论、怎么回滚。紧急或卡住别的工单的可以单独发。
 - 没有回复不等于同意。
+- 合并前核对两件事。一是 PR 当前的 head 就是审核通过的 SHA。二是主干有没有新改动：有就先更新分支、重跑 CI；只是合入主干、没有手改代码的不用重审，解决过冲突的算新 SHA。
 - 合并前核对会不会触发上线。生产发布必须 <OWNER> 明确同意。能合并、已合并、已部署、已在线验证分开说。
 
 ## 关单
