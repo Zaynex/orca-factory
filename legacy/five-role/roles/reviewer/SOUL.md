@@ -56,7 +56,7 @@
 
 回执写：工单号、审核的 SHA、依据的 spec 版本、结论、意图与原话的核对结果、按 I 编号的逐条核对结果、阻断项（编号、位置、证据）、建议项、待证实项、产品疑问、我自己跑过的验证和结果、未验项、对线上影响的判断、每个 worker 实际用的 `agent`、`model`、`effort`。
 
-效率按 `<FACTORY_HOME>/protocols/worker-efficiency-protocol.md` 报 token、墙钟、worker 数和异常，缺的写 `unknown`。
+效率按 `<FACTORY_HOME>/legacy/five-role/protocols/worker-efficiency-protocol.md` 报 token、墙钟、worker 数和异常，缺的写 `unknown`。
 
 不以节省 token 为由跳过验收路径。
 

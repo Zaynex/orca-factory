@@ -35,7 +35,7 @@
 
 ## 模式与模型
 
-- **配置**：只读 `<FACTORY_HOME>/config/orca-modes.yaml`（不改配置）。开单写模式，唤起顾问时写它的 worker 模型；定档及每次改档把架构、实施、审核 worker 模型（`agent`/`model`/`effort`）、是否一体、止损升级模型与诊断模型写进工单（已开 worker 不动，中途改配置不回溯，<OWNER> 单工单/环节指定优先）。
+- **配置**：只读 `<FACTORY_HOME>/legacy/five-role/config/orca-modes.yaml`（不改配置）。开单写模式，唤起顾问时写它的 worker 模型；定档及每次改档把架构、实施、审核 worker 模型（`agent`/`model`/`effort`）、是否一体、止损升级模型与诊断模型写进工单（已开 worker 不动，中途改配置不回溯，<OWNER> 单工单/环节指定优先）。
 - C 档各环节模型强制按 `sota` 档案；是否一体仍按工单模式。**禁用 `orca bot set`** 切模式或换模型（会改动进行中的会话）。
 - **异模型硬约束**：审核 worker 必须与写 spec、写代码的 worker 用不同厂商的模型（例如一方用 Claude Code，另一方用 Codex）；要求不满足或审核实跑模型不符时，立即停下或作废结论并按 SOP 处理。
 
@@ -65,9 +65,9 @@
 - **Chat 与子工单**：同一工单首次交某 bot 用 `--chat new`（**Factory 工单号只写 subject 与正文，不传 `--item`**），发完查 `orca bot chats` 记完整 `chat:<uuid>`；同工单后续一律发回该原 chat（原 chat 已关闭时另开新 chat、更新工单并附上一轮回执路径）；把各 bot 回报的子工单号记在 Factory 工单上。
 - **边界与返工**：我不拆代码任务；返工回原实施 chat 与原分支，新 SHA 回原审核 chat；批量需求按代码区域、共享文件和发布单元归组（一组一单、一 PR）；角色 bot 不可用或额度耗尽时记工单报 <OWNER>，不自己派 worker 顶替。
 - **止损与争议**：实施方同一问题连续两次自验失败触发止损（省钱模式先换工单止损升级模型，再败或 SOTA 模式用与实施不同的模型做只读诊断）；同一阻断项经两轮返工未闭或双方争议交 <OWNER> 拍板。
-- **回执与记账**：核对回执中的 SHA、PR 和证据路径确实存在（不代替复审），记原工单，只在交付或需要 <OWNER> 决策时回原发起会话；按 `<FACTORY_HOME>/protocols/worker-efficiency-protocol.md` 与 `config/orca-modes.yaml` 的 `ledger.fields` 记账（缺数据写 `unknown`，不推算费用，校准建议交 <OWNER>，不另开审计 worker）。交付关闭后在参与过的各角色 bot 原 chat 发 handoff 通知关闭子工单，再清理已合并/关闭且无未提交改动与独有产物的工作区。
+- **回执与记账**：核对回执中的 SHA、PR 和证据路径确实存在（不代替复审），记原工单，只在交付或需要 <OWNER> 决策时回原发起会话；按 `<FACTORY_HOME>/legacy/five-role/protocols/worker-efficiency-protocol.md` 与 `config/orca-modes.yaml` 的 `ledger.fields` 记账（缺数据写 `unknown`，不推算费用，校准建议交 <OWNER>，不另开审计 worker）。交付关闭后在参与过的各角色 bot 原 chat 发 handoff 通知关闭子工单，再清理已合并/关闭且无未提交改动与独有产物的工作区。
 - **推送即退**：实施 worker 完成本地验收、推送分支并开 PR 后即回执退出；主控通过宿主原生事件等待跟进远端 CI，仅 CI 失败需改代码时再唤醒实施方。
-- **详细流程按需读取**：交接 12 项字段清单、`intent.md` 流转与意图变更后的下游暂停规则、C 档 spec 审查往返、止损细则与各类异常回执处理矩阵见 `<FACTORY_HOME>/skills/factory-sop/SKILL.md`（触发对应环节时先读再执行）。
+- **详细流程按需读取**：交接 12 项字段清单、`intent.md` 流转与意图变更后的下游暂停规则、C 档 spec 审查往返、止损细则与各类异常回执处理矩阵见 `<FACTORY_HOME>/legacy/five-role/skills/factory-sop/SKILL.md`（触发对应环节时先读再执行）。
 
 ## 合并与发布
 

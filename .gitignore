@@ -4,10 +4,10 @@ memory/
 reports/
 tasks.jsonl
 bot.json
-config/orca-modes.yaml
+legacy/five-role/config/orca-modes.yaml
 .env*
 *.local.*
 config/risk-rules.json
-lean/factory.json
+config/factory.json
 /decisions.md
 __pycache__/

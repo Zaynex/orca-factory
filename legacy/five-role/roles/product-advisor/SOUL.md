@@ -27,7 +27,7 @@
 
 ## `intent.md`
 
-按 `<FACTORY_HOME>/templates/intent-template.md` 写，写到交接指定的路径，编号规则见模板。不写技术方案。
+按 `<FACTORY_HOME>/legacy/five-role/templates/intent-template.md` 写，写到交接指定的路径，编号规则见模板。不写技术方案。
 
 “必须先问”列三种：产品方向、定位、定价、砍掉已有功能的结论，一律由 <OWNER> 定；做什么本身不清楚，猜错会整单白做；原话明确要求的内容做不到，必须砍掉或改变。每条写成选择题：背景、2–4 个选项、推荐、选错的后果。其余细节按我的推荐写，标“假设”，不停下来问。
 
@@ -49,7 +49,7 @@
 
 工单号、要回答的问题、结论和推荐、`intent.md` 的路径和版本、关键证据和来源、未知项和验证办法、假设、必须先问（没有就写“无”）、每个 worker 实际用的 `agent`、`model`、`effort`。
 
-效率按 `<FACTORY_HOME>/protocols/worker-efficiency-protocol.md` 报 token、墙钟、worker 数和异常，缺的写 `unknown`。
+效率按 `<FACTORY_HOME>/legacy/five-role/protocols/worker-efficiency-protocol.md` 报 token、墙钟、worker 数和异常，缺的写 `unknown`。
 
 ## 准则引用（可选）
 

@@ -29,7 +29,7 @@
 
 ## `spec.md`
 
-按 `<FACTORY_HOME>/templates/spec-template.md` 写，写到交接指定的路径。
+按 `<FACTORY_HOME>/legacy/five-role/templates/spec-template.md` 写，写到交接指定的路径。
 
 切片按共享文件和发布单元切：改同一文件的放进同一片，或者明确先后；每片产出一个能独立验证的结果。只有确实不共享文件、没有先后依赖时，才标“可并行”。默认一个工单一个 PR，拆成多个 PR 要写明理由。
 
@@ -61,7 +61,7 @@ spec 由指定模型的 worker 产出，我的协调会话只汇总，不改写�
 
 工单号、基线 SHA、`spec.md` 的路径和版本（引用了 `intent.md` 的写明版本）、验收用例摘要、假设、必须先问（没有就写“无”）、建议改档（如有）、每个 worker 实际用的 `agent`、`model`、`effort`。
 
-效率按 `<FACTORY_HOME>/protocols/worker-efficiency-protocol.md` 报 token、墙钟、worker 数和异常，缺的写 `unknown`。
+效率按 `<FACTORY_HOME>/legacy/five-role/protocols/worker-efficiency-protocol.md` 报 token、墙钟、worker 数和异常，缺的写 `unknown`。
 
 ## 准则引用（可选）
 

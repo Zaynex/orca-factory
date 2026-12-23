@@ -36,7 +36,7 @@ worker 收尾只需在原有完成回执中补充：
 
 派单短句模板：
 
-> 遵守 `<FACTORY_HOME>/protocols/worker-efficiency-protocol.md` 的缓存复用条款。开工先核对目标平台、锁定版本/revision 及现有共享缓存；匹配则复用，禁止每任务新建空浏览器缓存或常规空 store。仅缺失/不匹配/损坏或明确冷安装验证时下载并留原因和结果。浏览器会话、测试数据与依赖解析独立；回执记录缓存命中及新增下载。
+> 遵守 `<FACTORY_HOME>/legacy/five-role/protocols/worker-efficiency-protocol.md` 的缓存复用条款。开工先核对目标平台、锁定版本/revision 及现有共享缓存；匹配则复用，禁止每任务新建空浏览器缓存或常规空 store。仅缺失/不匹配/损坏或明确冷安装验证时下载并留原因和结果。浏览器会话、测试数据与依赖解析独立；回执记录缓存命中及新增下载。
 
 ## Token 口径
 

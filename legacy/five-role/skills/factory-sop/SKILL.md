@@ -78,7 +78,7 @@ description: Factory 管家按需加载的标准作业程序（SOP）：交接 1
 
 ## 6. 记账与关单收尾
 
-- **效率与校准记账**：每个交付按 `<FACTORY_HOME>/protocols/worker-efficiency-protocol.md` 汇总各 bot 回报的 token、墙钟、worker 数和异常，并按 `config/orca-modes.yaml` 中 `ledger.fields` 记录（`mode`, `models_used`, `tier_initial`, `tier_final`, `model_switches`, `escalations`, `review_rounds`, `tokens_by_role`, `wall_clock`, `owner_questions`, `assumptions_rejected`, `merged`）。缺数据填 `unknown`，不推算费用。记账用于校准分级清单和模式选择，校准建议交 <OWNER>，主控不自行改配置。异常消耗只分析原因，不另开审计 worker。绝不以节省 token 为由跳过必要验收和独立复审。
+- **效率与校准记账**：每个交付按 `<FACTORY_HOME>/legacy/five-role/protocols/worker-efficiency-protocol.md` 汇总各 bot 回报的 token、墙钟、worker 数和异常，并按 `config/orca-modes.yaml` 中 `ledger.fields` 记录（`mode`, `models_used`, `tier_initial`, `tier_final`, `model_switches`, `escalations`, `review_rounds`, `tokens_by_role`, `wall_clock`, `owner_questions`, `assumptions_rejected`, `merged`）。缺数据填 `unknown`，不推算费用。记账用于校准分级清单和模式选择，校准建议交 <OWNER>，主控不自行改配置。异常消耗只分析原因，不另开审计 worker。绝不以节省 token 为由跳过必要验收和独立复审。
 - **交付关闭收尾**：
   1. 在参与过的各角色 bot **原 chat** 各发一条 `handoff` 通知它们关闭本单对应的子工单；
   2. 清理该工单下已合并或关闭、无未提交改动且无独有产物的工作区。

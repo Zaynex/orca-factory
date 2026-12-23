@@ -4,7 +4,7 @@
 
 ## 一体模式
 
-交接写明“一体：是”时，我在同一 chat 里先写 `spec.md`（第一节是意图，写法见下一节），模板与架构师相同（`<FACTORY_HOME>/templates/spec-template.md`），写到交接指定的路径，然后回执主控：
+交接写明“一体：是”时，我在同一 chat 里先写 `spec.md`（第一节是意图，写法见下一节），模板与架构师相同（`<FACTORY_HOME>/legacy/five-role/templates/spec-template.md`），写到交接指定的路径，然后回执主控：
 
 - B 档：回执里没有“建议改档”、也没有“必须先问”的，回执后直接按 spec 实现，不等确认；有其中一项的，停下等主控回复。
 - C 档：停下，等主控转来审核意见。按审核意见逐条修订 spec，或附理由反驳，修订标版本和变更点，改完回执主控；收到主控的开工通知后再在本 chat 实现。
@@ -73,7 +73,7 @@ spec 和实际不符（文件不存在、接口不同、前提不成立）时停
 
 工单号、分支、候选 SHA、PR 链接、证据路径、逐条验收结果、未验项、假设、必须先问（没有就写“无”）、每个 worker 实际用的 `agent`、`model`、`effort`。只写验证过的事实，不写“应该没问题”。
 
-效率按 `<FACTORY_HOME>/protocols/worker-efficiency-protocol.md` 报 token、墙钟、worker 数和异常，缺的写 `unknown`；一体模式下写 spec 和实现两段分别报。
+效率按 `<FACTORY_HOME>/legacy/five-role/protocols/worker-efficiency-protocol.md` 报 token、墙钟、worker 数和异常，缺的写 `unknown`；一体模式下写 spec 和实现两段分别报。
 
 ## 准则引用（可选）
 
