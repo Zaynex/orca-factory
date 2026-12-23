@@ -70,7 +70,7 @@ flowchart TD
 | 常驻 bot | 5 个 | 1 个主控，直接派审核和实施两种 worker |
 | 验收由谁写 | 写 spec 的一方 | 审核模型先写并锁定，实施方不能改 |
 | 风险在哪里控制 | 开工前按事实定档 | 合并前由 [`risk-check.py`](lean/risk-check.py) 按实际 diff 判断 |
-| 什么时候问 `<OWNER>` | `intent.md` 确认、C 档 spec 确认 | 只在做什么本身不清楚、有不可撤回的操作，或返工和诊断后仍解决不了时；待合并的攒成一批 |
+| 什么时候问 `<OWNER>` | `intent.md` 确认、C 档 spec 确认 | 只在做什么本身不清楚、有不可撤回的操作，或返工和诊断后仍解决不了时；问题合成一次选择题，待合并的攒成一批 |
 | 历史判断 | 无 | 记进 `decisions.md`，下次先读 |
 
 用法：
@@ -78,7 +78,14 @@ flowchart TD
 1. 用 [`lean/SOUL.md`](lean/SOUL.md) 建一个测试 bot，按“快速上手”替换占位符，另外把 `<CONTROLLER_BOT>` 换成这个 bot 的名字。
 2. 把 `lean/factory.example.json` 复制为 `lean/factory.json`，填两个不同的模型，并在 `risk.path_globs.高并发` 里填上你的核心接口、队列等路径。
 3. 把 `lean/decisions.example.md` 复制为 `lean/decisions.md`。
-4. 先跑一张小单和一张普通单，再用同一批旧工单和 5 角色版比较返工次数、token 和打断次数。
+4. 给红线加上硬限制（见下）。
+5. 先跑一张小单和一张普通单，再用同一批旧工单和 5 角色版比较返工次数、token 和打断次数。
+
+**硬限制**：提示词不保证每次都被遵守，不能破的规则要放在 worker 够不到的地方。
+
+- **GitHub 分支保护（主要防线）**：在业务仓库给主干开启“必须走 PR”和“CI 必须通过”，并禁止强推。生产部署凭据不要放在 worker 能读到的环境里。
+- **worker 权限规则（防误操作）**：worker 用 Claude Code 时，把 [`lean/worker-permissions.example.json`](lean/worker-permissions.example.json) 合并进业务仓库的 `.claude/settings.json`，主干不叫 `main` 的要改名，并补上你自己的部署命令。它只匹配常见写法，例如 `git -C . push` 就拦不住，所以不能代替分支保护。
+- **主控的合并权限**：主控跑在 Claude Code 自动模式时，合并 PR 可能被默认拦下。要启用自动合并，在你自己的 `~/.claude/settings.json` 的 `autoMode.allow` 里写明允许的范围，并保留 `"$defaults"`；写在项目设置里不生效。
 
 风险脚本只依赖 Python 3 和 git，测试：`python3 lean/test_risk_check.py`。
 

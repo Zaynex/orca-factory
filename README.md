@@ -70,13 +70,20 @@ Configure profiles and model bindings in [`config/orca-modes.example.yaml`](conf
 | Persistent bots | 5 | 1 controller that starts reviewer and implementer workers directly |
 | Who writes acceptance | Whoever writes the spec | The reviewer model, first; it is then locked and the implementer cannot edit it |
 | Where risk is controlled | Tiering before coding | [`risk-check.py`](lean/risk-check.py) reads the actual diff before merge |
-| When `<OWNER>` is asked | `intent.md` and C-tier spec confirmation | Only when the goal itself is unclear, an action is irreversible, or rework and diagnosis still fail; pending merges are batched |
+| When `<OWNER>` is asked | `intent.md` and C-tier spec confirmation | Only when the goal itself is unclear, an action is irreversible, or rework and diagnosis still fail; questions arrive as one multiple-choice message and pending merges are batched |
 | Past decisions | Not kept | Recorded in `decisions.md` and read before each task |
 
 1. Create a test bot from [`lean/SOUL.md`](lean/SOUL.md), replace the placeholders from Quick Start, and set `<CONTROLLER_BOT>` to that bot's name.
 2. Copy `lean/factory.example.json` to `lean/factory.json`, fill in two **different** models, and list your hot paths (core APIs, queues) under `risk.path_globs.高并发`.
 3. Copy `lean/decisions.example.md` to `lean/decisions.md`.
-4. Run one small and one normal ticket first, then replay the same past tickets through both variants and compare rework, tokens, and interruptions.
+4. Put hard limits behind your red lines (see below).
+5. Run one small and one normal ticket first, then replay the same past tickets through both variants and compare rework, tokens, and interruptions.
+
+**Hard limits**: prompts are not guaranteed to be followed, so rules that must never break belong where workers cannot reach them.
+
+- **GitHub branch protection (primary)**: on your product repo, require pull requests and passing CI on the default branch, and disallow force pushes. Keep production deploy credentials out of the workers' environment.
+- **Worker permission rules (guard against slips)**: if workers run in Claude Code, merge [`lean/worker-permissions.example.json`](lean/worker-permissions.example.json) into the product repo's `.claude/settings.json`. Rename `main` if needed and add your own deploy commands. These rules match only the usual command forms (`git -C . push` gets through), so they do not replace branch protection.
+- **Controller merge permission**: in Claude Code auto mode, merging a PR may be blocked by default. To enable auto-merge, describe the allowed scope under `autoMode.allow` in your own `~/.claude/settings.json` and keep `"$defaults"`; project settings are ignored for this.
 
 The risk script needs only Python 3 and git. Test it with `python3 lean/test_risk_check.py`.
 
