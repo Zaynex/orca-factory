@@ -61,6 +61,27 @@ Configure profiles and model bindings in [`config/orca-modes.example.yaml`](conf
 
 ---
 
+## Lean Variant: One Controller + Two Worker Briefs (Experimental)
+
+[`lean/`](lean/) is a lighter pipeline that lives alongside the 5-role framework for comparison. **It has not been battle-tested yet.**
+
+| | 5-role | Lean |
+|---|---|---|
+| Persistent bots | 5 | 1 controller that starts reviewer and implementer workers directly |
+| Who writes acceptance | Whoever writes the spec | The reviewer model, first; it is then locked and the implementer cannot edit it |
+| Where risk is controlled | Tiering before coding | [`risk-check.py`](lean/risk-check.py) reads the actual diff before merge |
+| When `<OWNER>` is asked | `intent.md` and C-tier spec confirmation | Only when the goal itself is unclear, an action is irreversible, or rework and diagnosis still fail; pending merges are batched |
+| Past decisions | Not kept | Recorded in `decisions.md` and read before each task |
+
+1. Create a test bot from [`lean/SOUL.md`](lean/SOUL.md), replace the placeholders from Quick Start, and set `<CONTROLLER_BOT>` to that bot's name.
+2. Copy `lean/factory.example.json` to `lean/factory.json`, fill in two **different** models, and list your hot paths (core APIs, queues) under `risk.path_globs.高并发`.
+3. Copy `lean/decisions.example.md` to `lean/decisions.md`.
+4. Run one small and one normal ticket first, then replay the same past tickets through both variants and compare rework, tokens, and interruptions.
+
+The risk script needs only Python 3 and git. Test it with `python3 lean/test_risk_check.py`.
+
+---
+
 ## Key Governance Mechanisms
 
 1. **Human-confirmed `intent.md` Gate** — User-visible changes missing goals, success criteria, or UX trade-offs go through the Product Advisor first and only become active once marked `已确认（<OWNER>，日期）`.
@@ -81,6 +102,7 @@ Configure profiles and model bindings in [`config/orca-modes.example.yaml`](conf
 ├── README.zh-CN.md                        # 简体中文文档
 ├── config/
 │   └── orca-modes.example.yaml            # Model profiles, tier overrides, cross-model & escalation rules
+├── lean/                                  # Lean variant (experimental): controller, two briefs, risk script
 ├── roles/
 │   ├── controller/SOUL.md                 # Controller / dispatcher system prompt
 │   ├── product-advisor/SOUL.md            # Product advisor prompt (why & UX → intent.md)
@@ -115,7 +137,7 @@ Configure profiles and model bindings in [`config/orca-modes.example.yaml`](conf
 | `<HOST_PNPM_STORE>` / `<HOST_PLAYWRIGHT_CACHE>` | Host-level package store and browser cache paths for worktree reuse |
 
 4. **Load `skills/factory-sop/SKILL.md`** as an on-demand skill in your Controller bot so it is only read when triggering handoffs, intent revisions, C-tier spec reviews, stop-loss escalations, or closeouts.
-5. **Keep personal state out of git** — `.gitignore` already excludes `MEMORY.md`, `memory/`, `reports/`, `tasks.jsonl`, `bot.json`, and your live `config/orca-modes.yaml`.
+5. **Keep personal state out of git** — `.gitignore` already excludes `MEMORY.md`, `memory/`, `reports/`, `tasks.jsonl`, `bot.json`, and your live `config/orca-modes.yaml`, `lean/factory.json`, and `lean/decisions.md`.
 
 > **Language note**: The core prompt files (`SOUL.md`, `SKILL.md`, templates, and protocol) are written in Simplified Chinese as originally designed and battle-tested. Modern LLMs follow them natively, or you can translate them to match your team's language.
 

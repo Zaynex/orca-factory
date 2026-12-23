@@ -61,6 +61,29 @@ flowchart TD
 
 ---
 
+## 精简版：单主控 + 两种 worker（实验中）
+
+[`lean/`](lean/) 是另一套更轻的流程，和 5 角色版并存，用来对比。**尚未经过实战验证。**
+
+| | 5 角色版 | 精简版 |
+|---|---|---|
+| 常驻 bot | 5 个 | 1 个主控，直接派审核和实施两种 worker |
+| 验收由谁写 | 写 spec 的一方 | 审核模型先写并锁定，实施方不能改 |
+| 风险在哪里控制 | 开工前按事实定档 | 合并前由 [`risk-check.py`](lean/risk-check.py) 按实际 diff 判断 |
+| 什么时候问 `<OWNER>` | `intent.md` 确认、C 档 spec 确认 | 只在做什么本身不清楚、有不可撤回的操作，或返工和诊断后仍解决不了时；待合并的攒成一批 |
+| 历史判断 | 无 | 记进 `decisions.md`，下次先读 |
+
+用法：
+
+1. 用 [`lean/SOUL.md`](lean/SOUL.md) 建一个测试 bot，按“快速上手”替换占位符，另外把 `<CONTROLLER_BOT>` 换成这个 bot 的名字。
+2. 把 `lean/factory.example.json` 复制为 `lean/factory.json`，填两个不同的模型，并在 `risk.path_globs.高并发` 里填上你的核心接口、队列等路径。
+3. 把 `lean/decisions.example.md` 复制为 `lean/decisions.md`。
+4. 先跑一张小单和一张普通单，再用同一批旧工单和 5 角色版比较返工次数、token 和打断次数。
+
+风险脚本只依赖 Python 3 和 git，测试：`python3 lean/test_risk_check.py`。
+
+---
+
 ## 核心治理机制
 
 1. **`intent.md` 人类确认门禁**：有用户可见变化且原话缺目标/成功标准/体验取舍时，先经产品顾问产出 `intent.md`，经 `<OWNER>` 确认并标为“已确认（`<OWNER>`，日期）”后再定档。
@@ -81,6 +104,7 @@ flowchart TD
 ├── README.zh-CN.md                        # 简体中文说明文档
 ├── config/
 │   └── orca-modes.example.yaml            # 双模式、档位覆写、异模型约束与止损配置示例
+├── lean/                                  # 精简版（实验中）：主控、两份任务书、风险脚本
 ├── roles/
 │   ├── controller/SOUL.md                 # 主控（Factory 管家）提示词
 │   ├── product-advisor/SOUL.md            # 产品顾问提示词（负责 why 与体验 → intent.md）
@@ -112,7 +136,7 @@ flowchart TD
 | `<HOST_PNPM_STORE>` / `<HOST_PLAYWRIGHT_CACHE>` | 目标主机上共享的包管理器 store 与浏览器缓存路径 |
 
 4. **挂载 SOP 技能**：把 `skills/factory-sop/SKILL.md` 挂载为主控 bot 的按需加载技能，避免每次对话常驻塞入全部细则。
-5. **保持个人状态不入库**：`.gitignore` 已默认排除 `MEMORY.md`、`memory/`、`reports/`、`tasks.jsonl`、`bot.json` 与 `config/orca-modes.yaml`。
+5. **保持个人状态不入库**：`.gitignore` 已默认排除 `MEMORY.md`、`memory/`、`reports/`、`tasks.jsonl`、`bot.json`、`config/orca-modes.yaml`、`lean/factory.json` 与 `lean/decisions.md`。
 
 ---
 

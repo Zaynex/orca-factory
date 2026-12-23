@@ -7,3 +7,6 @@ bot.json
 config/orca-modes.yaml
 .env*
 *.local.*
+lean/factory.json
+lean/decisions.md
+__pycache__/
